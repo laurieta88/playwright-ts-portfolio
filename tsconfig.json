@@ -1,0 +1,16 @@
+{
+  // Used only for type checking: `npm run typecheck` (= tsc --noEmit).
+  // Playwright runs the .ts files itself and ignores most of these settings.
+  "compilerOptions": {
+    "target": "ES2022",                 // modern JavaScript (Node 24 supports it all)
+    "module": "ESNext",                 // import/export syntax ("type": "module" in package.json)
+    "moduleResolution": "Bundler",      // allow `import ... from '../pages/LoginPage'` without .ts/.js
+    "allowImportingTsExtensions": true, // also allow '../pages/LoginPage.ts'
+    "strict": true,                     // full checking: no implicit any, null checks, etc.
+    "noEmit": true,                     // check only, never write .js files
+    "skipLibCheck": true,               // don't check node_modules' own .d.ts files (faster)
+    "types": ["node"]                   // Node globals: process.env, __dirname, ...
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules", "playwright-report", "test-results"]
+}

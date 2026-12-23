@@ -1,9 +1,8 @@
 import { test, expect } from '../fixtures/pages';
 
 test.describe('Inventory', () => {
-  test.beforeEach(async ({ loginPage, inventoryPage }) => {
-    await loginPage.goto();
-    await loginPage.login('standard_user', 'secret_sauce');
+  test.beforeEach(async ({ page, inventoryPage }) => {
+    await page.goto('/inventory.html');
     await expect(inventoryPage.title).toHaveText('Products');
   });
 
@@ -33,7 +32,7 @@ test.describe('Inventory', () => {
 
   test('user can log out and returns to the login page', async ({ page, inventoryPage }) => {
     await inventoryPage.logout();
-    await expect(page).toHaveURL('https://www.saucedemo.com/');
+    await expect(page).toHaveURL('/');
     await expect(page.getByRole('button', { name: 'Login' })).toBeVisible();
   });
 });

@@ -1,4 +1,9 @@
 import { test, expect } from '../fixtures/pages';
+import validUsers from '../data/valid-users.json' with { type: 'json' }
+import loginErrors from '../data/login-errors.json' with { type: 'json' };
+import { TIMEOUT } from 'node:dns';
+// These tests must start logged OUT, so ignore the saved login from the setup project.
+test.use({ storageState: { cookies: [], origins: [] } });
 
 test.describe('Login', () => {
   test.beforeEach(async ({ loginPage }) => {
@@ -11,20 +16,20 @@ test.describe('Login', () => {
     await expect(inventoryPage.title).toHaveText('Products');
   });
 
-  test('locked user sees an error', async ({ page, loginPage }) => {
-    await loginPage.login('locked_out_user', 'secret_sauce');
-    await expect(page).not.toHaveURL(/inventory\.html/);
-    await expect(loginPage.errorMessage).toHaveText('Epic sadface: Sorry, this user has been locked out.');
-  });
+  for (const data of validUsers) {
+    test(`${data.username} can log in`, async ({ page, loginPage, inventoryPage }) => {
+      await loginPage.login(data.username, 'secret_sauce');
+      await expect(page).toHaveURL(/inventory\.html/);
+      await expect(inventoryPage.title).toHaveText('Products', { timeout: 15_000 });
+    });
+  }
 
-  test('wrong password shows an error', async ({ page, loginPage }) => {
-    await loginPage.login('standard_user', 'wrong');
-    await expect(page).not.toHaveURL(/inventory\.html/);
-    await expect(loginPage.errorMessage).toContainText('do not match');
-  });
+  for (const data of loginErrors) {
+    test(`${data.case} sees an error`, async ({ page, loginPage }) => {
+      await loginPage.login(data.username, data.password);
+      await expect(page).not.toHaveURL(/inventory\.html/);
+      await expect(loginPage.errorMessage).toHaveText(data.error);
+    });
+  }
 
-  test('empty username and password shows an error', async ({ loginPage }) => {
-    await loginPage.login('', '');
-    await expect(loginPage.errorMessage).toHaveText('Epic sadface: Username is required');
-  });
 });
